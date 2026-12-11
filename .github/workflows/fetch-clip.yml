@@ -1,0 +1,98 @@
+name: Fetch clip
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Video URL (YouTube, TikTok, ...)"
+        required: true
+        type: string
+      folder:
+        description: "Dropbox folder for delivery"
+        required: false
+        type: string
+        default: "/RAW-CLIPS"
+      max_height:
+        description: "Max video height (e.g. 1080)"
+        required: false
+        type: string
+        default: "1080"
+      range:
+        description: "Optional source range, e.g. 1:23:00-1:35:00"
+        required: false
+        type: string
+        default: ""
+  push:
+    branches:
+      - "**"
+    paths:
+      - "tools/clip-fetcher/jobs/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fetch-clip
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install yt-dlp and ffmpeg
+        run: |
+          python3 -m pip install --upgrade yt-dlp
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Resolve job source
+        id: job
+        run: |
+          jobfile=$(ls -t tools/clip-fetcher/jobs/*.json 2>/dev/null | head -1)
+          if [ -n "$jobfile" ]; then
+            echo "source=file" >> "$GITHUB_OUTPUT"
+            echo "file=$jobfile" >> "$GITHUB_OUTPUT"
+          else
+            echo "source=inputs" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch the clip
+        env:
+          DROPBOX_ACCESS_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
+          JOB_SOURCE: ${{ steps.job.outputs.source }}
+          JOB_FILE: ${{ steps.job.outputs.file }}
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_FOLDER: ${{ inputs.folder }}
+          INPUT_MAX_HEIGHT: ${{ inputs.max_height }}
+          INPUT_RANGE: ${{ inputs.range }}
+        run: |
+          if [ "$JOB_SOURCE" = "file" ]; then
+            URL=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['url'])" "$JOB_FILE")
+            FOLDER=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('folder','/RAW-CLIPS'))" "$JOB_FILE")
+            HEIGHT=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('max_height','1080'))" "$JOB_FILE")
+            RANGE=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('range',''))" "$JOB_FILE")
+          else
+            URL="$INPUT_URL"
+            FOLDER="${INPUT_FOLDER:-/RAW-CLIPS}"
+            HEIGHT="${INPUT_MAX_HEIGHT:-1080}"
+            RANGE="$INPUT_RANGE"
+          fi
+          echo "Fetching: $URL (folder=$FOLDER max_height=$HEIGHT range=$RANGE)"
+          node tools/clip-fetcher/fetch-clip.mjs "$URL" "$FOLDER" "$HEIGHT" "$RANGE"
+
+      - name: Save the clip as a run artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-clip
+          path: out/
+          retention-days: 7
