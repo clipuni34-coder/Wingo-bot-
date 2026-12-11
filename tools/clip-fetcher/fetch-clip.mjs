@@ -24,7 +24,7 @@ const maxHeight = Number(maxHeightArg || 1080) || 1080;
 const range = (rangeArg || "").trim();
 const outDir = "out";
 mkdirSync(outDir, { recursive: true });
-const diagPath = join(outDir, "diag.log");
+const diagPath = join(outDir, "diag.txt");
 function diag(msg) {
   appendFileSync(diagPath, msg + "\n");
   console.log(msg);
