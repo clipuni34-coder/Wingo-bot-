@@ -38,14 +38,18 @@ const baseArgs = [
   "--merge-output-format", "mp4",
   "--write-info-json",
   "--no-warnings",
+  "--retries", "2",
+  "--fragment-retries", "2",
+  "--file-access-retries", "2",
+  "--socket-timeout", "20",
   "-o", join(outDir, "%(id)s.%(ext)s"),
 ];
 if (range) baseArgs.push("--download-sections", `*${range}`, "--force-keyframes-at-cuts");
 
 const attempts = [
+  { label: "youtube:android_vr", extra: ["--extractor-args", "youtube:player_client=android_vr"] },
   { label: "default", extra: [] },
   { label: "youtube:tv", extra: ["--extractor-args", "youtube:player_client=tv"] },
-  { label: "youtube:android_vr", extra: ["--extractor-args", "youtube:player_client=android_vr"] },
   { label: "youtube:web_embedded", extra: ["--extractor-args", "youtube:player_client=web_embedded"] },
 ];
 
@@ -53,7 +57,7 @@ let downloaded = false;
 for (const attempt of attempts) {
   const args = [...baseArgs, ...attempt.extra, rawUrl];
   diag(`[diag] attempt "${attempt.label}": yt-dlp ${args.join(" ")}`);
-  const res = spawnSync("yt-dlp", args, { encoding: "utf8" });
+  const res = spawnSync("yt-dlp", args, { encoding: "utf8", timeout: 240000 });
   const output = `${res.stdout || ""}${res.stderr || ""}`;
   diag(`[diag] attempt "${attempt.label}" exit=${res.status}\n${output.slice(-2500)}`);
   const mp4Now = readdirSync(outDir).find((f) => f.endsWith(".mp4"));
