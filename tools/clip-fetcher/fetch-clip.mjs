@@ -2,21 +2,14 @@
 /**
  * Clip Fetcher — downloads a clip (YouTube, TikTok, ...) via yt-dlp and
  * delivers it to Dropbox /RAW-CLIPS/ when DROPBOX_ACCESS_TOKEN is set.
- * The GitHub Actions workflow (fetch-clip.yml) also keeps the file as a run
- * artifact, so delivery works even before the Dropbox secret is configured.
+ * The workflow also keeps everything in out/ as a run artifact, including
+ * diag.log (all yt-dlp output) so failures are always diagnosable.
  *
  * Usage:
  *   node tools/clip-fetcher/fetch-clip.mjs <url> [dropbox_folder] [max_height] [range]
- *
- *   dropbox_folder  default /RAW-CLIPS
- *   max_height      default 1080
- *   range           optional source range, e.g. "1:23:00-1:35:00"
- *
- * Env:
- *   DROPBOX_ACCESS_TOKEN  optional; enables direct Dropbox delivery
  */
-import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import { spawnSync, execFileSync } from "node:child_process";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync, statSync, appendFileSync } from "node:fs";
 import { join, basename } from "node:path";
 import process from "node:process";
 
@@ -31,27 +24,51 @@ const maxHeight = Number(maxHeightArg || 1080) || 1080;
 const range = (rangeArg || "").trim();
 const outDir = "out";
 mkdirSync(outDir, { recursive: true });
+const diagPath = join(outDir, "diag.log");
+function diag(msg) {
+  appendFileSync(diagPath, msg + "\n");
+  console.log(msg);
+}
+diag(`[diag] ${new Date().toISOString()} url=${rawUrl} folder=${folder} max_height=${maxHeight} range=${range || "full"}`);
 
-// ---- 1. Download with yt-dlp -------------------------------------------------
-const dlArgs = [
+// ---- 1. Download with yt-dlp (with client fallbacks for bot checks) ---------
+const baseArgs = [
   "--no-playlist",
   "-f", `bv*[height<=${maxHeight}]+ba/b[height<=${maxHeight}]/b`,
   "--merge-output-format", "mp4",
   "--write-info-json",
+  "--no-warnings",
   "-o", join(outDir, "%(id)s.%(ext)s"),
 ];
-if (range) {
-  dlArgs.push("--download-sections", `*${range}`, "--force-keyframes-at-cuts");
-}
-dlArgs.push(rawUrl);
+if (range) baseArgs.push("--download-sections", `*${range}`, "--force-keyframes-at-cuts");
 
-console.log(`[fetch] yt-dlp ${dlArgs.join(" ")}`);
-execFileSync("yt-dlp", dlArgs, { stdio: "inherit" });
+const attempts = [
+  { label: "default", extra: [] },
+  { label: "youtube:tv", extra: ["--extractor-args", "youtube:player_client=tv"] },
+  { label: "youtube:android_vr", extra: ["--extractor-args", "youtube:player_client=android_vr"] },
+  { label: "youtube:web_embedded", extra: ["--extractor-args", "youtube:player_client=web_embedded"] },
+];
+
+let downloaded = false;
+for (const attempt of attempts) {
+  const args = [...baseArgs, ...attempt.extra, rawUrl];
+  diag(`[diag] attempt "${attempt.label}": yt-dlp ${args.join(" ")}`);
+  const res = spawnSync("yt-dlp", args, { encoding: "utf8" });
+  const output = `${res.stdout || ""}${res.stderr || ""}`;
+  diag(`[diag] attempt "${attempt.label}" exit=${res.status}\n${output.slice(-2500)}`);
+  const mp4Now = readdirSync(outDir).find((f) => f.endsWith(".mp4"));
+  if (res.status === 0 && mp4Now) {
+    downloaded = true;
+    diag(`[diag] attempt "${attempt.label}" SUCCEEDED`);
+    break;
+  }
+}
 
 const files = readdirSync(outDir);
 const mp4 = files.find((f) => f.endsWith(".mp4"));
-if (!mp4) {
-  console.error("[fetch] ERROR: yt-dlp produced no mp4");
+if (!downloaded || !mp4) {
+  diag("[fetch] ERROR: yt-dlp produced no mp4 (see diag.log above for the exact yt-dlp errors)");
+  writeFileSync(join(outDir, "meta.txt"), `source: ${rawUrl}\nstatus: FAILED\nfetched: ${new Date().toISOString()}\n`);
   process.exit(1);
 }
 const mp4Path = join(outDir, mp4);
@@ -72,16 +89,17 @@ if (infoFile) {
     /* metadata is best-effort */
   }
 }
-const metaText =
+writeFileSync(
+  join(outDir, "meta.txt"),
   `title: ${title}\nuploader: ${uploader}\nduration: ${duration}\n` +
-  `source: ${rawUrl}\nrange: ${range || "full"}\nfetched: ${new Date().toISOString()}\n`;
-writeFileSync(join(outDir, "meta.txt"), metaText);
-console.log(`[fetch] downloaded ${mp4} (${size} bytes) — "${title}"`);
+    `source: ${rawUrl}\nrange: ${range || "full"}\nfetched: ${new Date().toISOString()}\n`
+);
+diag(`[fetch] downloaded ${mp4} (${size} bytes) — "${title}"`);
 
 // ---- 3. Deliver to Dropbox (optional) ---------------------------------------
 const token = (process.env.DROPBOX_ACCESS_TOKEN || "").trim();
 if (!token) {
-  console.log("[dropbox] DROPBOX_ACCESS_TOKEN not set — skipping Dropbox delivery (artifact still available).");
+  diag("[dropbox] DROPBOX_ACCESS_TOKEN not set — skipping Dropbox delivery (artifact still available).");
   process.exit(0);
 }
 
@@ -143,19 +161,14 @@ async function dropboxSession(path, buf) {
   }
 }
 
-async function deliver() {
+try {
   for (const name of [mp4, "meta.txt"]) {
     const buf = readFileSync(join(outDir, name));
     const dest = `${folder}/${name}`;
-    const result = buf.length <= 100 * 1024 * 1024
-      ? await dropboxSimple(dest, buf)
-      : await dropboxSession(dest, buf);
-    console.log(`[dropbox] delivered ${result.path_display} (${result.size} bytes)`);
+    const result =
+      buf.length <= 100 * 1024 * 1024 ? await dropboxSimple(dest, buf) : await dropboxSession(dest, buf);
+    diag(`[dropbox] delivered ${result.path_display} (${result.size} bytes)`);
   }
-}
-
-try {
-  await deliver();
 } catch (err) {
-  console.error(`[dropbox] delivery failed (artifact still available): ${err.message}`);
+  diag(`[dropbox] delivery failed (artifact still available): ${err.message}`);
 }

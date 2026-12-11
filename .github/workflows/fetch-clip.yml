@@ -38,7 +38,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -54,45 +54,38 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
 
-      - name: Resolve job source
-        id: job
-        run: |
-          jobfile=$(ls -t tools/clip-fetcher/jobs/*.json 2>/dev/null | head -1)
-          if [ -n "$jobfile" ]; then
-            echo "source=file" >> "$GITHUB_OUTPUT"
-            echo "file=$jobfile" >> "$GITHUB_OUTPUT"
-          else
-            echo "source=inputs" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Fetch the clip
+      - name: Fetch the clips
         env:
           DROPBOX_ACCESS_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
-          JOB_SOURCE: ${{ steps.job.outputs.source }}
-          JOB_FILE: ${{ steps.job.outputs.file }}
           INPUT_URL: ${{ inputs.url }}
           INPUT_FOLDER: ${{ inputs.folder }}
           INPUT_MAX_HEIGHT: ${{ inputs.max_height }}
           INPUT_RANGE: ${{ inputs.range }}
         run: |
-          if [ "$JOB_SOURCE" = "file" ]; then
-            URL=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['url'])" "$JOB_FILE")
-            FOLDER=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('folder','/RAW-CLIPS'))" "$JOB_FILE")
-            HEIGHT=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('max_height','1080'))" "$JOB_FILE")
-            RANGE=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('range',''))" "$JOB_FILE")
+          set +e
+          shopt -s nullglob
+          status=0
+          jobfiles=(tools/clip-fetcher/jobs/*.json)
+          if [ ${#jobfiles[@]} -eq 0 ]; then
+            echo "No job files; using workflow inputs"
+            node tools/clip-fetcher/fetch-clip.mjs "$INPUT_URL" "${INPUT_FOLDER:-/RAW-CLIPS}" "${INPUT_MAX_HEIGHT:-1080}" "$INPUT_RANGE" || status=1
           else
-            URL="$INPUT_URL"
-            FOLDER="${INPUT_FOLDER:-/RAW-CLIPS}"
-            HEIGHT="${INPUT_MAX_HEIGHT:-1080}"
-            RANGE="$INPUT_RANGE"
+            for jobfile in "${jobfiles[@]}"; do
+              echo "=== Processing $jobfile ==="
+              URL=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['url'])" "$jobfile")
+              FOLDER=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('folder','/RAW-CLIPS'))" "$jobfile")
+              HEIGHT=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('max_height','1080'))" "$jobfile")
+              RANGE=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('range',''))" "$jobfile")
+              node tools/clip-fetcher/fetch-clip.mjs "$URL" "$FOLDER" "$HEIGHT" "$RANGE" || status=1
+            done
           fi
-          echo "Fetching: $URL (folder=$FOLDER max_height=$HEIGHT range=$RANGE)"
-          node tools/clip-fetcher/fetch-clip.mjs "$URL" "$FOLDER" "$HEIGHT" "$RANGE"
+          exit $status
 
-      - name: Save the clip as a run artifact
+      - name: Save outputs as a run artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: raw-clip
           path: out/
           retention-days: 7
+          if-no-files-found: warn
