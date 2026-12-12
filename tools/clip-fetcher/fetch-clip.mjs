@@ -32,7 +32,7 @@ function diag(msg) {
 diag(`[diag] ${new Date().toISOString()} url=${rawUrl} folder=${folder} max_height=${maxHeight} range=${range || "full"}`);
 
 // ---- list mode: dump a profile/video index as JSON (for picking exact clips) --
-const mode = process.argv[5] || "download";
+const mode = process.argv[6] || "download";
 if (mode === "list") {
   const res = spawnSync("yt-dlp", ["--flat-playlist", "--dump-single-json", rawUrl], {
     encoding: "utf8",
