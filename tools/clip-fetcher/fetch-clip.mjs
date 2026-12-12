@@ -32,8 +32,15 @@ function diag(msg) {
 diag(`[diag] ${new Date().toISOString()} url=${rawUrl} folder=${folder} max_height=${maxHeight} range=${range || "full"}`);
 
 // ---- 1. Download with yt-dlp (with client fallbacks for bot checks) ---------
-const baseArgs = [
-  "--no-playlist",
+// TikTok profile/tag URLs: grab a few recent clips instead of failing on "not a video"
+const isTikTokProfile = /tiktok\.com\/@[^/]+\/?$/.test(url) || /tiktok\.com\/(tag|discover)\//.test(url);
+const baseArgs = [];
+if (isTikTokProfile) {
+  baseArgs.push("--playlist-items", "1:3", "--max-downloads", "3");
+} else {
+  baseArgs.push("--no-playlist");
+}
+baseArgs.push(
   "-f", `bv*[height<=${maxHeight}]+ba/b[height<=${maxHeight}]/b`,
   "--merge-output-format", "mp4",
   "--write-info-json",
@@ -43,7 +50,7 @@ const baseArgs = [
   "--file-access-retries", "2",
   "--socket-timeout", "20",
   "-o", join(outDir, "%(id)s.%(ext)s"),
-];
+);
 if (range) baseArgs.push("--download-sections", `*${range}`, "--force-keyframes-at-cuts");
 
 const attempts = [
