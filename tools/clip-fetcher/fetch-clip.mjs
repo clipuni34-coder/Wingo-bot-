@@ -33,7 +33,7 @@ diag(`[diag] ${new Date().toISOString()} url=${rawUrl} folder=${folder} max_heig
 
 // ---- 1. Download with yt-dlp (with client fallbacks for bot checks) ---------
 // TikTok profile/tag URLs: grab a few recent clips instead of failing on "not a video"
-const isTikTokProfile = /tiktok\.com\/@[^/]+\/?$/.test(url) || /tiktok\.com\/(tag|discover)\//.test(url);
+const isTikTokProfile = /tiktok\.com\/@[^/]+\/?$/.test(rawUrl) || /tiktok\.com\/(tag|discover)\//.test(rawUrl);
 const baseArgs = [];
 if (isTikTokProfile) {
   baseArgs.push("--playlist-items", "1:3", "--max-downloads", "3");
