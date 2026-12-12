@@ -31,6 +31,19 @@ function diag(msg) {
 }
 diag(`[diag] ${new Date().toISOString()} url=${rawUrl} folder=${folder} max_height=${maxHeight} range=${range || "full"}`);
 
+// ---- list mode: dump a profile/video index as JSON (for picking exact clips) --
+const mode = process.argv[5] || "download";
+if (mode === "list") {
+  const res = spawnSync("yt-dlp", ["--flat-playlist", "--dump-single-json", rawUrl], {
+    encoding: "utf8",
+    timeout: 240000,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  writeFileSync(join(outDir, `playlist-${Date.now()}.json`), res.stdout || "{}");
+  diag(`[list] exit=${res.status} bytes=${(res.stdout || "").length}`);
+  process.exit(res.status === 0 ? 0 : 1);
+}
+
 // ---- 1. Download with yt-dlp (with client fallbacks for bot checks) ---------
 // TikTok profile/tag URLs: grab a few recent clips instead of failing on "not a video"
 const isTikTokProfile = /tiktok\.com\/@[^/]+\/?$/.test(rawUrl) || /tiktok\.com\/(tag|discover)\//.test(rawUrl);
@@ -68,7 +81,7 @@ for (const attempt of attempts) {
   const output = `${res.stdout || ""}${res.stderr || ""}`;
   diag(`[diag] attempt "${attempt.label}" exit=${res.status}\n${output.slice(-2500)}`);
   const mp4Now = readdirSync(outDir).find((f) => f.endsWith(".mp4"));
-  if (res.status === 0 && mp4Now) {
+  if (mp4Now) {
     downloaded = true;
     diag(`[diag] attempt "${attempt.label}" SUCCEEDED`);
     break;

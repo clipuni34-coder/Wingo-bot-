@@ -76,7 +76,8 @@ jobs:
               FOLDER=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('folder','/RAW-CLIPS'))" "$jobfile")
               HEIGHT=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('max_height','1080'))" "$jobfile")
               RANGE=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('range',''))" "$jobfile")
-              node tools/clip-fetcher/fetch-clip.mjs "$URL" "$FOLDER" "$HEIGHT" "$RANGE" || status=1
+              MODE=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('mode','download'))" "$jobfile")
+              node tools/clip-fetcher/fetch-clip.mjs "$URL" "$FOLDER" "$HEIGHT" "$RANGE" "$MODE" || status=1
             done
           fi
           exit $status
