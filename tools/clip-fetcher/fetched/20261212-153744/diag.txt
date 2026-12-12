@@ -1,0 +1,6 @@
+[diag] 2026-12-12T15:37:42.911Z url=https://youtube.com/shorts/OX69B-hlBZk folder=/RAW-CLIPS max_height=1080 range=full
+[diag] 2026-12-12T15:37:43.032Z url=https://youtube.com/shorts/OX69B-hlBZk folder=/RAW-CLIPS max_height=1080 range=full
+[diag] 2026-12-12T15:37:43.151Z url=https://youtube.com/shorts/OX69B-hlBZk folder=/RAW-CLIPS max_height=1080 range=full
+[diag] 2026-12-12T15:37:43.269Z url=https://youtube.com/shorts/OX69B-hlBZk folder=/RAW-CLIPS max_height=1080 range=full
+[diag] 2026-12-12T15:37:43.384Z url=https://www.tiktok.com/@.flinzz folder=/RAW-CLIPS max_height=1080 range=full
+[diag] 2026-12-12T15:37:43.506Z url=https://www.tiktok.com/@fl_mt3 folder=/RAW-CLIPS max_height=1080 range=full
