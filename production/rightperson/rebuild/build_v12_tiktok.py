@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """TIKTOK CUT V2 — speech-aligned rebuild. SEGS come from map_audio.py v2
 (reference-audio <-> raw-clip band-energy correlation + Viterbi), so every word
-of raw speech lands exactly where the captions pop. No reference audio, no
-third-party overlays: A/C crop "420:560:80:215", B crop "309:412:70:331"."""
+of raw speech lands exactly where the captions pop. Audio = raw speech over a
+ducked continuous reference music bed (sample-aligned doubling, no seam
+breaks). No third-party overlays: A/C crop "420:560:80:215", B crop "309:412:70:331"."""
 import subprocess, os, colorsys, importlib.util
 from PIL import Image, ImageDraw, ImageFont
 
@@ -165,7 +166,7 @@ r = subprocess.run([FF, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i",
                    capture_output=True, text=True)
 assert r.returncode == 0, r.stderr[-400:]
 
-print("== audio assembly (sample-exact) ==")
+print("== audio assembly (continuous-music mix) ==")
 import wave as wavemod
 ASR = 44100
 def load_wav(path, tag):
@@ -181,31 +182,52 @@ import numpy as np
 AUDW = {k: load_wav(v, k) for k, v in SRCS.items()}
 AUDW["REF"] = load_wav(f"{BASE}/REFERENCE.mp4", "REF")
 N = int(REF_DUR * ASR) + ASR // 10
-out = np.zeros((N, 2), dtype=np.float32)
+ref = AUDW["REF"]
+
+# Layer 1: continuous music bed = the reference's own mix, ducked to 18%
+# under raw-speech segs and full level on reference-audio segs. The raw speech
+# is sample-aligned with the bed's speech, so the ducked bed doubles it cleanly
+# instead of echoing. Music never cuts out; 0.22 s smoothing kills seam clicks.
+bed = np.zeros((N, 2), dtype=np.float32)
+n = min(N, len(ref))
+bed[:n] = ref[:n]
+gain = np.full(N, 0.18, dtype=np.float32)
 for (t0, t1, vclip, vraw, aclip, araw) in SEGS:
-    i0 = int(round(t0 * ASR)); i1 = int(round(t1 * ASR))
     if aclip == "REF":
-        a0 = int(round(araw * ASR))
-    else:
-        a0 = int(round(araw * ASR))
+        gain[int(round(t0 * ASR)):int(round(t1 * ASR))] = 1.0
+k = int(0.22 * ASR)
+gain = np.convolve(gain, np.ones(k, dtype=np.float32) / k, mode="same")
+gain = np.clip(gain, 0.0, 1.0)
+out = bed * gain[:, None]
+
+# Layer 2: raw speech segs on top, 40 ms edge fades (click-free)
+for (t0, t1, vclip, vraw, aclip, araw) in SEGS:
+    if aclip == "REF":
+        continue
+    i0 = int(round(t0 * ASR)); i1 = int(round(t1 * ASR))
+    a0 = int(round(araw * ASR))
     src = AUDW[aclip]
-    sl = src[a0:a0 + (i1 - i0)]
+    sl = src[a0:a0 + (i1 - i0)].copy()
     if len(sl) < i1 - i0:
         sl = np.vstack([sl, np.zeros((i1 - i0 - len(sl), 2), dtype=np.float32)])
-    # 2 ms edge fades against clicks
-    f = min(int(0.002 * ASR), (i1 - i0) // 2)
+    f = min(int(0.04 * ASR), (i1 - i0) // 2)
     if f > 0:
         ramp = np.linspace(0, 1, f, dtype=np.float32)[:, None]
         sl[:f] *= ramp
         sl[-f:] *= ramp[::-1]
-    out[i0:i1] = sl
-out = np.clip(out, -1.0, 1.0)
+    out[i0:i1] += sl
+
+# DC removal + peak-safe level (no AAC intersample crackle)
+out -= out.mean(axis=0, keepdims=True)
+peak = float(np.abs(out).max())
+if peak > 0.89:
+    out *= 0.89 / peak
 awav = f"{WORK}/final_aud.wav"
 w = wavemod.open(awav, "wb")
 w.setnchannels(2); w.setsampwidth(2); w.setframerate(ASR)
 w.writeframes((out * 32767).astype(np.int16).tobytes())
 w.close()
-print("audio assembled")
+print(f"audio assembled (peak {peak:.3f})")
 
 print("== text layer ==")
 N = int(REF_DUR * FPS) + 2
