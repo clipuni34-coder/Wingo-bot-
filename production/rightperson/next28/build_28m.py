@@ -50,30 +50,30 @@ AW_END = 46.85
 
 # section B: (t0, t1, parts, y_SRC) — source-frame y; converted per punch crop at draw time
 BW = [
-    (47.35, 48.28, [("LIONEL ", W), ("MESSI", G)], 500),
-    (48.32, 51.28, [("RETIRES ", R), ("FROM", G)], 500),
-    (49.52, 51.28, [("INTERNATIONAL FOOTBALL", G)], 552),
-    (51.35, 52.95, [("GETS ANNOYED ", G), ("AF", R)], 500),
-    (53.05, 56.45, [("WHY IS HE ", W), ("RETIRING?", R)], 500),
-    (56.50, 58.65, [("38 IS COOL ", G), ("BRO", R)], 500),
-    (58.70, 60.75, [("FEELS ", G), ("BAD", R)], 500),
-    (60.80, 62.95, [("NOBODY ON", Y)], 500),
-    (63.00, 64.15, [("MY", R)], 602),
-    (64.20, 65.15, [("NOT TO HATE ANYBODY", G)], 710),
-    (65.15, 66.45, [("\"HATE\"", R)], 558),
-    (66.50, 68.95, [("I DON'T EVEN HATE", G)], 478),
-    (66.55, 68.95, [("MESSI!", BL)], 518),
-    (69.00, 71.45, [("MESSI SCORE 2", G)], 658),
-    (71.50, 73.95, [("BUT HE ", G), ("PLAYED", R)], 658),
-    (74.00, 75.95, [("HE SCORED 2", G)], 532),
-    (76.00, 77.25, [("THAT ", R), ("WAS", G)], 500),
-    (77.30, 78.25, [("THAT'S ", R), ("GONNA GET", W)], 528),
-    (78.30, 79.05, [("*LAUGHS*", Y)], 498),
-    (79.10, 79.75, [("AWW", Y)], 498),
-    (79.80, 81.45, [("LOOK AT ", R), ("MESSI BRO", W)], 500),
-    (81.50, 84.55, [("MESSI IS ", W), ("CRYING", R)], 500),
-    (85.90, 87.25, [("GETS ", R), ("EMOTIONAL*", W)], 498),
-    (87.30, 89.35, [("'HE NEVER HATED ", G), ("MESSI'", Y)], 608),
+    (47.35, 48.28, [("LIONEL ", W), ("MESSI", G)], 482, 66),
+    (48.32, 51.28, [("RETIRES ", R), ("FROM", G)], 482, 66),
+    (49.52, 51.28, [("INTERNATIONAL FOOTBALL", G)], 534, 46),
+    (51.35, 52.95, [("GETS ANNOYED ", G), ("AF", R)], 482, 66),
+    (53.05, 56.45, [("WHY IS HE ", W), ("RETIRING?", R)], 482, 66),
+    (56.50, 58.65, [("38 IS COOL ", G), ("BRO", R)], 482, 66),
+    (58.70, 60.75, [("FEELS ", G), ("BAD", R)], 482, 66),
+    (60.80, 62.95, [("NOBODY ON", Y)], 482, 66),
+    (63.00, 64.15, [("MY", R)], 581, 66),
+    (64.20, 65.15, [("NOT TO HATE ANYBODY", G)], 706, 66),
+    (65.15, 66.45, [("\"HATE\"", R)], 576, 66),
+    (66.50, 68.95, [("I DON'T EVEN HATE", G)], 464, 46),
+    (66.55, 68.95, [("MESSI!", BL)], 504, 46),
+    (69.00, 71.45, [("MESSI SCORE 2", G)], 646, 66),
+    (71.50, 73.95, [("BUT HE ", G), ("PLAYED", R)], 646, 66),
+    (74.00, 75.95, [("HE SCORED 2", G)], 520, 66),
+    (76.00, 77.25, [("THAT ", R), ("WAS", G)], 486, 66),
+    (77.30, 78.25, [("THAT'S ", R), ("GONNA GET", W)], 468, 66),
+    (78.30, 79.05, [("*LAUGHS*", Y)], 484, 66),
+    (79.10, 79.75, [("AWW", Y)], 484, 66),
+    (79.80, 81.45, [("LOOK AT ", R), ("MESSI BRO", W)], 480, 66),
+    (81.50, 84.55, [("MESSI IS ", W), ("CRYING", R)], 480, 66),
+    (85.90, 87.25, [("GETS ", R), ("EMOTIONAL*", W)], 484, 66),
+    (87.30, 89.35, [("'HE NEVER HATED ", G), ("MESSI'", Y)], 581, 46),
 ]
 
 def pop_scale(age):
@@ -84,7 +84,7 @@ def pop_scale(age):
         e = (u - 0.55) / 0.45; sc = 1.12 - 0.12 * e * (2.0 - e)
     return sc, min(1.0, 0.5 + 4.0 * u), (1.0 - u) * 4
 
-def draw_parts(img, parts, y_top, size, t, t0, outline=DK, stroke=6):
+def draw_parts(img, parts, y_top, size, t, t0, outline=DK, stroke=7, shadow=True, stretch=1.0):
     age = t - t0
     if age < -0.02:
         return
@@ -100,11 +100,20 @@ def draw_parts(img, parts, y_top, size, t, t0, outline=DK, stroke=6):
     x = (TW - total) // 2
     y = y_top - rise
     for (txt, col), wd in zip(parts, widths):
-        d.text((x + 4, y + 4), txt, font=f, fill=(0, 0, 0, int(170 * al)),
-               stroke_width=stroke, stroke_fill=(0, 0, 0, int(170 * al)))
+        if shadow:
+            d.text((x + 4, y + 4), txt, font=f, fill=(0, 0, 0, int(170 * al)),
+                   stroke_width=stroke, stroke_fill=(0, 0, 0, int(170 * al)))
         d.text((x, y), txt, font=f, fill=col + (int(255 * al),),
                stroke_width=stroke, stroke_fill=outline + (int(255 * al),))
         x += wd
+    if stretch != 1.0:
+        bb = layer.getbbox()
+        if bb:
+            crop = layer.crop(bb)
+            w2 = int(crop.size[0] * stretch)
+            crop = crop.resize((w2, crop.size[1]))
+            layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            layer.alpha_composite(crop, ((TW - w2) // 2, bb[1]))
     img.alpha_composite(layer)
 
 def draw_title(img):
@@ -126,8 +135,8 @@ def brand_pill(img):
     f = ImageFont.truetype(LG, 22)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.rounded_rectangle([0, 795, 250, 862], radius=10, fill=(15, 15, 15, 235))
-    d.text((16, 812), "NOCONTEXT", font=f, fill=(255, 255, 255, 255))
+    d.rounded_rectangle([0, 795, 250, 885], radius=10, fill=(15, 15, 15, 235))
+    d.text((16, 822), "NOCONTEXT", font=f, fill=(255, 255, 255, 255))
     img.alpha_composite(layer)
 
 def brandbar(img):
@@ -176,9 +185,9 @@ for si, (t0, t1, src, araw, mode, araw2) in enumerate(SEGS):
             cy, ck = (66, 1.25) if si % 2 == 0 else (90, 960 / 720.0)
             if t <= 63.0:  # our NOCONTEXT tag covers the original's same-named tag
                 draw_parts(canvas, [("NOCONTEXT", W)], (442 - cy) * ck, 34, t, 47.35, stroke=4)
-            for (t0b, t1b, parts, ys) in BW:
+            for (t0b, t1b, parts, ys, sz) in BW:
                 if t0b - 0.02 <= t <= t1b:
-                    draw_parts(canvas, parts, (ys - cy) * ck, 60, t, t0b, stroke=6)
+                    draw_parts(canvas, parts, (ys - cy) * ck, sz, t, t0b, stroke=7, shadow=False, stretch=1.3)
             if not (64.2 <= t <= 65.15):  # caption itself covers the watermark zone here
                 brand_pill(canvas)
         brandbar(canvas)
