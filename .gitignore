@@ -1,3 +1,5 @@
 node_modules/
 *.log
 .env
+production/rightperson/next28/tmp28/
+production/rightperson/next28/aud28.wav
