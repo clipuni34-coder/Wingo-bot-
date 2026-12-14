@@ -6,7 +6,7 @@ material, and only when the seam region is word-free (speech-band guard)."""
 import importlib.util, subprocess, numpy as np, wave
 
 FF = "production/tools/node_modules/@ffmpeg-installer/linux-x64/ffmpeg"
-BASE = "production/rightperson/next28"
+BASE = "production/rightperson/next29"
 SR = 16000
 POOL = [("B", 33.5), ("A", 21.0), ("B", 46.5), ("C", 34.5), ("B", 76.5),
         ("A", 28.5), ("B", 80.5), ("A", 13.5), ("B", 85.5), ("C", 37.0),
@@ -89,13 +89,13 @@ for s in SEGS:
 final, pool_i = [], 0
 for s in out:
     t0, t1 = s[0], s[1]
-    if t1 - t0 <= 1.35:
+    if t1 - t0 <= 2.3:
         final.append(s); continue
     cuts = [b for b in beats if t0 + 0.42 < b < t1 - 0.42]
     # thin: keep cuts at least 0.34 s apart
     th = []
     for b in cuts:
-        if not th or b - th[-1] >= 0.34:
+        if not th or b - th[-1] >= 1.10:
             th.append(b)
     edges = [t0] + th + [t1]
     for a, b in zip(edges[:-1], edges[1:]):
