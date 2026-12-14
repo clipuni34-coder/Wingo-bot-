@@ -19,6 +19,7 @@ SEGS = importlib.util.module_from_spec(spec); spec.loader.exec_module(SEGS)
 SEGS = SEGS.SEGS
 
 LG = os.path.join(FDIR, "LuckiestGuy-Regular.ttf")
+DJX = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 Y, G, R, W, BL = (255, 213, 40), (60, 220, 90), (235, 55, 60), (255, 255, 255), (80, 150, 255)
 DK = (18, 18, 18)
 
@@ -28,30 +29,31 @@ PARENTS = [(0, 0.37), (0.37, 3.2), (3.2, 10.3), (10.3, 13.3), (13.3, 24.5), (24.
 
 # word table: (pop_time, word) — read from the reference's own captions
 WORDS = [
-    (0.00, "F*CKING"), (0.25, "CONFUSED"), (0.75, "OKAY"), (1.25, "MY"),
-    (1.50, "SORRY"), (2.50, "OKAY"), (3.00, "YEAH"), (3.25, "I'M"),
-    (3.50, "TO"), (3.75, "BUY"),
-    (9.00, "F*CK"), (9.25, "IS"), (9.50, "A"), (9.75, "DANDY"),
-    (11.75, "HOW"), (12.00, "ARE"), (12.25, "BRO"),
-    (12.75, "WHAT"), (13.00, "SAID"), (13.25, "WHAT"),
-    (14.75, "29,000"), (16.00, "FOR"), (16.25, "COLOGNE"),
-    (18.50, "YOU'RE"), (18.75, "KIDDING"), (19.00, "ME"),
-    (20.50, "29,000"), (22.00, "USD"), (23.25, "KOREAN"),
-    (29.00, "OKAY"), (29.25, "OKAY"), (29.50, "WHAT"), (29.90, "CONVERTED"),
-    (30.30, "IN"), (30.55, "USD"), (30.85, "WHAT"), (31.10, "WHAT"), (31.35, "THAT"),
-    (33.50, "$29,000"), (35.25, "FOR"), (35.75, "COLOGNE"),
-    (37.50, "I"), (37.90, "BETTER"), (38.25, "SMELLING"), (38.55, "LIKE"), (38.85, "RONALDO"),
-    (40.50, "BRO"), (41.25, "WHAT"), (41.50, "IS"), (41.75, "DANTE"),
-    (42.00, "CHAT"), (42.25, "I'M"), (42.50, "TRYING"), (42.75, "FIGURE"),
-    (43.00, "WHAT'S"), (43.25, "DANTE"), (43.75, "TOO"),
-    (44.75, "HELL"), (45.15, "LIKE"), (45.50, "LIKE"), (45.85, "BRO"), (46.20, "LIKE"),
-    (46.50, "WHAT"), (46.85, "IS"), (47.15, "THAT"), (47.55, "THAT"),
-    (48.50, "KEEP"), (48.85, "SEEING"), (49.25, "DANDY"),
-    (50.50, "THIS"), (50.75, "KID'S"), (51.00, "WEIRD"),
-    (54.50, "HEY"), (54.75, "HEY"), (55.00, "WHAT"), (55.50, "WHATEVER"),
-    (55.75, "THEY"), (56.00, "THEY"), (56.25, "OH"), (56.50, "OH"), (56.75, "ANYONE"),
-    (57.25, "YES"), (57.50, "YES"), (57.75, "THAT'S"),
-    (58.00, "YEAH"), (59.25, "I"), (59.75, "IT"), (60.00, "LIKE"), (60.75, "$2,000"),
+    (0.00, 0.20, "F*CKING"), (0.25, 0.70, "CONFUSED"), (0.75, 1.15, "OKAY"), (1.25, 1.45, "MY"),
+    (1.50, 2.45, "SORRY"), (2.50, 2.95, "OKAY"), (3.00, 3.20, "YEAH"), (3.25, 3.45, "I'M"),
+    (3.50, 3.70, "TO"), (3.75, 4.30, "BUY"),
+    (9.00, 9.20, "F*CK"), (9.25, 9.45, "IS"), (9.50, 9.70, "A"), (9.75, 10.40, "DANDY"),
+    (11.75, 11.95, "HOW"), (12.00, 12.20, "ARE"), (12.25, 12.55, "BRO"),
+    (12.75, 12.95, "WHAT"), (13.00, 13.20, "SAID"), (13.25, 13.75, "WHAT"),
+    (14.75, 15.90, "29,000"), (16.00, 16.20, "FOR"), (16.25, 17.30, "COLOGNE"),
+    (18.50, 18.70, "YOU'RE"), (18.75, 18.95, "KIDDING"), (19.00, 19.40, "ME"),
+    (20.50, 21.90, "29,000"), (22.00, 22.90, "USD"), (23.25, 28.95, "KOREAN"),
+    (29.00, 29.20, "OKAY"), (29.25, 29.45, "OKAY"), (29.50, 29.85, "WHAT"), (29.90, 30.25, "CONVERTED"),
+    (30.30, 30.50, "IN"), (30.55, 30.80, "USD"), (30.85, 31.05, "WHAT"), (31.10, 31.30, "WHAT"), (31.35, 31.75, "THAT"),
+    (33.50, 35.20, "$29,000"), (35.25, 35.70, "FOR"), (35.75, 37.75, "COLOGNE"),
+    (38.40, 38.65, "I"), (38.70, 38.95, "BETTER"), (39.00, 39.25, "BE"), (39.30, 39.55, "SMELLING"),
+    (39.60, 39.85, "LIKE"), (39.90, 40.75, "RONALDO"), (40.80, 41.20, "BRO"),
+    (41.25, 41.45, "WHAT"), (41.50, 41.70, "IS"), (41.75, 41.95, "DANTE"),
+    (42.00, 42.20, "CHAT"), (42.25, 42.45, "I'M"), (42.50, 42.70, "TRYING"), (42.75, 42.95, "FIGURE"),
+    (43.00, 43.20, "WHAT'S"), (43.25, 43.70, "DANTE"), (43.75, 44.25, "TOO"),
+    (44.75, 45.10, "HELL"), (45.15, 45.45, "LIKE"), (45.50, 45.80, "LIKE"), (45.85, 46.15, "BRO"), (46.20, 46.45, "LIKE"),
+    (46.50, 46.80, "WHAT"), (46.85, 47.10, "IS"), (47.15, 47.50, "THAT"), (47.55, 48.45, "THAT"),
+    (48.50, 48.80, "KEEP"), (48.85, 49.20, "SEEING"), (49.25, 50.45, "DANDY"),
+    (50.50, 50.70, "THIS"), (50.75, 50.95, "KID'S"), (51.00, 51.45, "WEIRD"),
+    (54.50, 54.70, "HEY"), (54.75, 54.95, "HEY"), (55.00, 55.45, "WHAT"), (55.50, 55.70, "WHATEVER"),
+    (55.75, 55.95, "THEY"), (56.00, 56.20, "THEY"), (56.25, 56.45, "OH"), (56.50, 56.70, "OH"), (56.75, 57.20, "ANYONE"),
+    (57.25, 57.45, "YES"), (57.50, 57.70, "YES"), (57.75, 57.95, "THAT'S"),
+    (58.00, 59.20, "YEAH"), (59.25, 59.70, "I"), (59.75, 59.95, "IT"), (60.00, 60.70, "LIKE"), (60.75, 62.40, "$2,000"),
 ]
 
 def pop_scale(age):
@@ -74,7 +76,7 @@ def draw_word(img, txt, y_top, size, t, t0, stretch=1.15):
         return
     sc, al, rise = pop_scale(age)
     f = ImageFont.truetype(LG, max(8, int(size * sc)))
-    stroke = max(5, int(size * 0.13))
+    stroke = 5 if "$" in txt else max(5, int(size * 0.13))
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     bb = d.textbbox((0, 0), txt, font=f, stroke_width=stroke)
@@ -93,6 +95,21 @@ def draw_word(img, txt, y_top, size, t, t0, stretch=1.15):
             crop = crop.resize((w2, crop.size[1]))
             layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
             layer.alpha_composite(crop, ((TW - w2) // 2, bb[1]))
+    img.alpha_composite(layer)
+
+
+def title_card(img, t):
+    if t > 7.0:
+        return
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.rounded_rectangle([48, 66, 528, 196], radius=16, fill=(255, 255, 255, 245))
+    f = ImageFont.truetype(DJX, 33)
+    l1, l2 = "Speed bought this kid", "cologne :O"
+    b1 = d.textbbox((0, 0), l1, font=f)
+    b2 = d.textbbox((0, 0), l2, font=f)
+    d.text(((TW - b1[2]) // 2, 84), l1, font=f, fill=(18, 18, 18))
+    d.text(((TW - b2[2]) // 2, 136), l2, font=f, fill=(18, 18, 18))
     img.alpha_composite(layer)
 
 def brand_pill(img):
@@ -154,10 +171,10 @@ for si, (t0, t1, sc, vr, ac, ar) in enumerate(SEGS):
             continue
         t = n / FPS
         canvas = Image.open(p).convert("RGBA")
-        for i, (pop, wd) in enumerate(WORDS):
-            nxt = WORDS[i + 1][0] if i + 1 < len(WORDS) else 63.9
-            if pop - 0.02 <= t <= nxt - 0.02:
-                draw_word(canvas, wd, 832, 62, t, pop)
+        for (pop, end, wd) in WORDS:
+            if pop - 0.02 <= t <= end:
+                draw_word(canvas, wd, 838, 64, t, pop)
+        title_card(canvas, t)
         sticker_cover(canvas)
         brand_pill(canvas)
         brandbar(canvas)
