@@ -1,0 +1,107 @@
+name: Fetch clip
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Video URL (YouTube, TikTok, ...)"
+        required: true
+        type: string
+      folder:
+        description: "Dropbox folder (informational; delivery is via repo commit)"
+        required: false
+        type: string
+        default: "/RAW-CLIPS"
+      max_height:
+        description: "Max video height (e.g. 1080)"
+        required: false
+        type: string
+        default: "1080"
+      range:
+        description: "Optional source range, e.g. 1:23:00-1:35:00"
+        required: false
+        type: string
+        default: ""
+  push:
+    branches:
+      - "**"
+    paths:
+      - "tools/clip-fetcher/jobs/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-clip
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install yt-dlp and ffmpeg
+        run: |
+          python3 -m pip install --upgrade yt-dlp
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Fetch the clips
+        env:
+          DROPBOX_ACCESS_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_FOLDER: ${{ inputs.folder }}
+          INPUT_MAX_HEIGHT: ${{ inputs.max_height }}
+          INPUT_RANGE: ${{ inputs.range }}
+        run: |
+          set +e
+          shopt -s nullglob
+          status=0
+          jobfiles=(tools/clip-fetcher/jobs/*.json)
+          if [ ${#jobfiles[@]} -eq 0 ]; then
+            echo "No job files; using workflow inputs"
+            node tools/clip-fetcher/fetch-clip.mjs "$INPUT_URL" "${INPUT_FOLDER:-/RAW-CLIPS}" "${INPUT_MAX_HEIGHT:-1080}" "$INPUT_RANGE" || status=1
+          else
+            for jobfile in "${jobfiles[@]}"; do
+              echo "=== Processing $jobfile ==="
+              URL=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['url'])" "$jobfile")
+              FOLDER=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('folder','/RAW-CLIPS'))" "$jobfile")
+              HEIGHT=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('max_height','1080'))" "$jobfile")
+              RANGE=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('range',''))" "$jobfile")
+              MODE=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('mode','download'))" "$jobfile")
+              node tools/clip-fetcher/fetch-clip.mjs "$URL" "$FOLDER" "$HEIGHT" "$RANGE" "$MODE" || status=1
+            done
+          fi
+          exit $status
+
+      - name: Save outputs as a run artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-clip
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Deliver outputs into the repository branch
+        if: always()
+        run: |
+          set +e
+          stamp=$(date -u +%Y%m%d-%H%M%S)
+          dest="tools/clip-fetcher/fetched/$stamp"
+          mkdir -p "$dest"
+          cp -r out/. "$dest"/ 2>/dev/null
+          git config user.name "clip-fetcher-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "$dest"
+          git commit -m "Clip Fetcher delivery: $stamp" || echo "(nothing to commit)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME" && echo "Delivered to $dest on $GITHUB_REF_NAME" || echo "delivery push failed"

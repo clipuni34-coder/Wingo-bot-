@@ -1,0 +1,83 @@
+[diag] 2026-12-12T15:52:04.183Z url=https://www.tiktok.com/@.flinzz/video/7392304618337848608 folder=/RAW-CLIPS max_height=1080 range=full
+[diag] attempt "youtube:android_vr": yt-dlp --no-playlist -f bv*[height<=1080]+ba/b[height<=1080]/b --merge-output-format mp4 --write-info-json --no-warnings --retries 2 --fragment-retries 2 --file-access-retries 2 --socket-timeout 20 -o out/%(id)s.%(ext)s --extractor-args youtube:player_client=android_vr https://www.tiktok.com/@.flinzz/video/7392304618337848608
+[diag] attempt "youtube:android_vr" exit=0
+[TikTok] Extracting URL: https://www.tiktok.com/@.flinzz/video/7392304618337848608
+[TikTok] 7392304618337848608: Downloading webpage
+[info] 7392304618337848608: Downloading 1 format(s): bytevc1_540p_517717-1
+[info] Writing video metadata as JSON to: out/7392304618337848608.info.json
+[download] Destination: out/7392304618337848608.mp4
+[download]   0.0% of    3.94MiB at  Unknown B/s ETA Unknown[download]   0.1% of    3.94MiB at  Unknown B/s ETA Unknown[download]   0.2% of    3.94MiB at  Unknown B/s ETA Unknown[download]   0.4% of    3.94MiB at  Unknown B/s ETA Unknown[download]   0.8% of    3.94MiB at   24.75MiB/s ETA 00:00  [download]   1.6% of    3.94MiB at    9.05MiB/s ETA 00:00[download]   3.1% of    3.94MiB at    9.96MiB/s ETA 00:00[download]   6.3% of    3.94MiB at   15.36MiB/s ETA 00:00[download]  12.7% of    3.94MiB at   19.44MiB/s ETA 00:00[download]  25.3% of    3.94MiB at   30.83MiB/s ETA 00:00[download]  50.7% of    3.94MiB at   24.90MiB/s ETA 00:00[download] 100.0% of    3.94MiB at   30.08MiB/s ETA 00:00[download] 100% of    3.94MiB in 00:00:00 at 13.61MiB/s  
+
+[diag] attempt "youtube:android_vr" SUCCEEDED
+[fetch] downloaded 7392304618337848608.mp4 (4135266 bytes) — "Credit: ishowspeed || bros crazy💀 #ishowspeed #livestream #austria #s..."
+[dropbox] DROPBOX_ACCESS_TOKEN not set — skipping Dropbox delivery (artifact still available).
+[diag] 2026-12-12T15:52:06.041Z url=https://www.tiktok.com/@.flinzz folder=/RAW-CLIPS max_height=1080 range=full
+[diag] attempt "youtube:android_vr": yt-dlp --playlist-items 1:3 --max-downloads 3 -f bv*[height<=1080]+ba/b[height<=1080]/b --merge-output-format mp4 --write-info-json --no-warnings --retries 2 --fragment-retries 2 --file-access-retries 2 --socket-timeout 20 -o out/%(id)s.%(ext)s --extractor-args youtube:player_client=android_vr https://www.tiktok.com/@.flinzz
+[diag] attempt "youtube:android_vr" exit=101
+/s  
+[download] Downloading item 2 of 3
+[TikTok] Extracting URL: https://www.tiktok.com/@.flinzz/video/7716678267192855830
+[TikTok] 7716678267192855830: Downloading webpage
+[info] 7716678267192855830: Downloading 1 format(s): bytevc1_540p_602691-1
+[info] Writing video metadata as JSON to: out/7716678267192855830.info.json
+[download] Destination: out/7716678267192855830.mp4
+[download]   0.0% of    4.43MiB at  Unknown B/s ETA Unknown[download]   0.1% of    4.43MiB at  Unknown B/s ETA Unknown[download]   0.2% of    4.43MiB at  Unknown B/s ETA Unknown[download]   0.3% of    4.43MiB at  Unknown B/s ETA Unknown[download]   0.7% of    4.43MiB at   27.57MiB/s ETA 00:00  [download]   1.4% of    4.43MiB at   47.29MiB/s ETA 00:00[download]   2.8% of    4.43MiB at   80.34MiB/s ETA 00:00[download]   5.6% of    4.43MiB at  135.23MiB/s ETA 00:00[download]  11.3% of    4.43MiB at  225.08MiB/s ETA 00:00[download]  22.6% of    4.43MiB at  281.07MiB/s ETA 00:00[download]  45.1% of    4.43MiB at  306.03MiB/s ETA 00:00[download]  90.3% of    4.43MiB at  286.36MiB/s ETA 00:00[download] 100.0% of    4.43MiB at  302.73MiB/s ETA 00:00[download] 100% of    4.43MiB in 00:00:00 at 46.73MiB/s  
+[download] Downloading item 3 of 3
+[TikTok] Extracting URL: https://www.tiktok.com/@.flinzz/video/7716631270754766102
+[TikTok] 7716631270754766102: Downloading webpage
+[info] 7716631270754766102: Downloading 1 format(s): bytevc1_540p_714603-1
+[info] Writing video metadata as JSON to: out/7716631270754766102.info.json
+[download] Destination: out/7716631270754766102.mp4
+[download]   0.0% of    5.20MiB at  Unknown B/s ETA Unknown[download]   0.1% of    5.20MiB at  Unknown B/s ETA Unknown[download]   0.1% of    5.20MiB at  Unknown B/s ETA Unknown[download]   0.3% of    5.20MiB at  Unknown B/s ETA Unknown[download]   0.6% of    5.20MiB at  Unknown B/s ETA Unknown[download]   1.2% of    5.20MiB at   56.90MiB/s ETA 00:00  [download]   2.4% of    5.20MiB at   98.97MiB/s ETA 00:00[download]   4.8% of    5.20MiB at  111.13MiB/s ETA 00:00[download]   9.6% of    5.20MiB at  101.03MiB/s ETA 00:00[download]  19.2% of    5.20MiB at  121.14MiB/s ETA 00:00[download]  38.4% of    5.20MiB at  142.28MiB/s ETA 00:00[download]  76.8% of    5.20MiB at   56.13MiB/s ETA 00:00[download] 100.0% of    5.20MiB at   67.42MiB/s ETA 00:00[download] 100% of    5.20MiB in 00:00:00 at 34.00MiB/s  
+[info] Maximum number of downloads reached, stopping due to --max-downloads
+Aborting remaining downloads
+
+[diag] attempt "youtube:android_vr" SUCCEEDED
+[fetch] downloaded 7392304618337848608.mp4 (4135266 bytes) — "Credit: ishowspeed || bros crazy💀 #ishowspeed #livestream #austria #s..."
+[dropbox] DROPBOX_ACCESS_TOKEN not set — skipping Dropbox delivery (artifact still available).
+[diag] 2026-12-12T15:52:10.922Z url=https://www.tiktok.com/@thebestclipsreal folder=/RAW-CLIPS max_height=1080 range=full
+[diag] attempt "youtube:android_vr": yt-dlp --playlist-items 1:3 --max-downloads 3 -f bv*[height<=1080]+ba/b[height<=1080]/b --merge-output-format mp4 --write-info-json --no-warnings --retries 2 --fragment-retries 2 --file-access-retries 2 --socket-timeout 20 -o out/%(id)s.%(ext)s --extractor-args youtube:player_client=android_vr https://www.tiktok.com/@thebestclipsreal
+[diag] attempt "youtube:android_vr" exit=101
+wnload] 100.0% of    2.98MiB at   65.39MiB/s ETA 00:00[download] 100% of    2.98MiB in 00:00:00 at 8.48MiB/s   
+[download] Downloading item 2 of 3
+[TikTok] Extracting URL: https://www.tiktok.com/@thebestclipsreal/video/7427216232002129195
+[TikTok] 7427216232002129195: Downloading webpage
+[info] 7427216232002129195: Downloading 1 format(s): bytevc1_540p_424211-1
+[info] Writing video metadata as JSON to: out/7427216232002129195.info.json
+[download] Destination: out/7427216232002129195.mp4
+[download]   0.0% of    4.66MiB at  Unknown B/s ETA Unknown[download]   0.1% of    4.66MiB at    2.64MiB/s ETA 00:01  [download]   0.1% of    4.66MiB at    5.41MiB/s ETA 00:00[download]   0.3% of    4.66MiB at   10.45MiB/s ETA 00:00[download]   0.6% of    4.66MiB at   18.96MiB/s ETA 00:00[download]   1.3% of    4.66MiB at   31.99MiB/s ETA 00:00[download]   2.7% of    4.66MiB at   32.30MiB/s ETA 00:00[download]   5.3% of    4.66MiB at   23.32MiB/s ETA 00:00[download]  10.7% of    4.66MiB at   29.69MiB/s ETA 00:00[download]  21.4% of    4.66MiB at   32.41MiB/s ETA 00:00[download]  42.9% of    4.66MiB at   41.05MiB/s ETA 00:00[download]  85.9% of    4.66MiB at   58.52MiB/s ETA 00:00[download] 100.0% of    4.66MiB at   61.84MiB/s ETA 00:00[download] 100% of    4.66MiB in 00:00:01 at 3.92MiB/s   
+[download] Downloading item 3 of 3
+[TikTok] Extracting URL: https://www.tiktok.com/@thebestclipsreal/video/7426881860220898603
+[TikTok] 7426881860220898603: Downloading webpage
+[info] 7426881860220898603: Downloading 1 format(s): bytevc1_540p_254538-1
+[info] Writing video metadata as JSON to: out/7426881860220898603.info.json
+[download] Destination: out/7426881860220898603.mp4
+[download]   0.1% of    1.91MiB at  Unknown B/s ETA Unknown[download]   0.2% of    1.91MiB at  Unknown B/s ETA Unknown[download]   0.4% of    1.91MiB at  Unknown B/s ETA Unknown[download]   0.8% of    1.91MiB at   14.04MiB/s ETA 00:00  [download]   1.6% of    1.91MiB at   24.54MiB/s ETA 00:00[download]   3.2% of    1.91MiB at   43.25MiB/s ETA 00:00[download]   6.5% of    1.91MiB at   63.09MiB/s ETA 00:00[download]  13.0% of    1.91MiB at   47.86MiB/s ETA 00:00[download]  26.1% of    1.91MiB at   69.16MiB/s ETA 00:00[download]  52.3% of    1.91MiB at   75.73MiB/s ETA 00:00[download] 100.0% of    1.91MiB at   73.06MiB/s ETA 00:00[download] 100% of    1.91MiB in 00:00:00 at 9.01MiB/s   
+[info] Maximum number of downloads reached, stopping due to --max-downloads
+Aborting remaining downloads
+
+[diag] attempt "youtube:android_vr" SUCCEEDED
+[fetch] downloaded 7392304618337848608.mp4 (4135266 bytes) — "Credit: ishowspeed || bros crazy💀 #ishowspeed #livestream #austria #s..."
+[dropbox] DROPBOX_ACCESS_TOKEN not set — skipping Dropbox delivery (artifact still available).
+[diag] 2026-12-12T15:52:17.983Z url=https://www.tiktok.com/@fl_mt3 folder=/RAW-CLIPS max_height=1080 range=full
+[diag] attempt "youtube:android_vr": yt-dlp --playlist-items 1:3 --max-downloads 3 -f bv*[height<=1080]+ba/b[height<=1080]/b --merge-output-format mp4 --write-info-json --no-warnings --retries 2 --fragment-retries 2 --file-access-retries 2 --socket-timeout 20 -o out/%(id)s.%(ext)s --extractor-args youtube:player_client=android_vr https://www.tiktok.com/@fl_mt3
+[diag] attempt "youtube:android_vr" exit=101
+2.78MiB at   53.78MiB/s ETA 00:00[download] 100.0% of   12.78MiB at   53.48MiB/s ETA 00:00[download] 100% of   12.78MiB in 00:00:00 at 50.57MiB/s  
+[download] Destination: out/7707790724632284446.faudio.mp3
+[download]   0.0% of    3.36MiB at  Unknown B/s ETA Unknown[download]   0.1% of    3.36MiB at  Unknown B/s ETA Unknown[download]   0.2% of    3.36MiB at  Unknown B/s ETA Unknown[download]   0.4% of    3.36MiB at  270.07KiB/s ETA 00:12  [download]   0.9% of    3.36MiB at  519.09KiB/s ETA 00:06[download]   1.8% of    3.36MiB at  544.86KiB/s ETA 00:06[download]   3.7% of    3.36MiB at  757.38KiB/s ETA 00:04[download]   7.4% of    3.36MiB at    1.05MiB/s ETA 00:02[download]  14.8% of    3.36MiB at    1.63MiB/s ETA 00:01[download]  29.7% of    3.36MiB at    2.73MiB/s ETA 00:00[download]  59.5% of    3.36MiB at    1.91MiB/s ETA 00:00[download] 100.0% of    3.36MiB at    2.31MiB/s ETA 00:00[download] 100% of    3.36MiB in 00:00:01 at 1.87MiB/s   
+[Merger] Merging formats into "out/7707790724632284446.mp4"
+Deleting original file out/7707790724632284446.fbytevc1_540p_752050-1.mp4 (pass -k to keep)
+Deleting original file out/7707790724632284446.faudio.mp3 (pass -k to keep)
+[download] Downloading item 3 of 3
+[TikTok] Extracting URL: https://www.tiktok.com/@fl_mt3/video/7706620604820016415
+[TikTok] 7706620604820016415: Downloading webpage
+[info] 7706620604820016415: Downloading 1 format(s): bytevc1_540p_442705-1
+[info] Writing video metadata as JSON to: out/7706620604820016415.info.json
+[download] Destination: out/7706620604820016415.mp4
+[download]   0.0% of    4.72MiB at  Unknown B/s ETA Unknown[download]   0.1% of    4.72MiB at  Unknown B/s ETA Unknown[download]   0.1% of    4.72MiB at  Unknown B/s ETA Unknown[download]   0.3% of    4.72MiB at  Unknown B/s ETA Unknown[download]   0.6% of    4.72MiB at  Unknown B/s ETA Unknown[download]   1.3% of    4.72MiB at   53.58MiB/s ETA 00:00  [download]   2.6% of    4.72MiB at   92.41MiB/s ETA 00:00[download]   5.3% of    4.72MiB at   55.48MiB/s ETA 00:00[download]  10.6% of    4.72MiB at   52.18MiB/s ETA 00:00[download]  21.2% of    4.72MiB at   48.26MiB/s ETA 00:00[download]  42.4% of    4.72MiB at   54.55MiB/s ETA 00:00[download]  84.7% of    4.72MiB at   45.66MiB/s ETA 00:00[download] 100.0% of    4.72MiB at   48.00MiB/s ETA 00:00[download] 100% of    4.72MiB in 00:00:00 at 27.29MiB/s  
+[info] Maximum number of downloads reached, stopping due to --max-downloads
+Aborting remaining downloads
+
+[diag] attempt "youtube:android_vr" SUCCEEDED
+[fetch] downloaded 7392304618337848608.mp4 (4135266 bytes) — "Credit: ishowspeed || bros crazy💀 #ishowspeed #livestream #austria #s..."
+[dropbox] DROPBOX_ACCESS_TOKEN not set — skipping Dropbox delivery (artifact still available).
