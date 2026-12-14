@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-# build_28m.py — NoContext "Nobody expected this speech from Speed" cut.
-# Sections: A (0-46.9) white layout + strip + yellow speech words; B (47+) full-bleed + phrase captions.
-# Video: reference timeline 1:1 with on-beat zoom punches. Audio: reference's own track.
+# build_28m.py — NoContext "Nobody expected this speech from Speed" cut (V2 fixes:
+# section-B y mapping, watermark-safe strip crop, tail words, caption coverage).
 import os, subprocess, glob
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(ROOT)
 FF = os.path.join(os.path.dirname(BASE), "tools/node_modules/@ffmpeg-installer/linux-x64/ffmpeg")
 FDIR = os.path.join(os.path.dirname(BASE), "fonts")
-OUT = os.path.join(ROOT, "NoContext-SPEECH-TIKTOK-CUT-V1.mp4")
+OUT = os.path.join(ROOT, "NoContext-SPEECH-TIKTOK-CUT-V2.mp4")
 REF = os.path.join(ROOT, "REFERENCE.mp4")
 TW, TH, FPS = 720, 960, 30
 SPLIT = 46.9
@@ -19,7 +17,6 @@ import importlib.util
 spec = importlib.util.spec_from_file_location("s28", os.path.join(ROOT, "segs_auto.py"))
 SEGS = importlib.util.module_from_spec(spec); spec.loader.exec_module(SEGS)
 SEGS = SEGS.SEGS
-# split any seg that crosses the section boundary (1:1 offsets)
 _norm = []
 for (a, b, sc, vr, ac, ar) in SEGS:
     if a < SPLIT < b:
@@ -34,10 +31,9 @@ DJ = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 if not os.path.exists(DJ):
     DJ = os.path.join(FDIR, "Anton.ttf")
 
-Y, G, R, W, BL, PK = (255, 213, 40), (60, 220, 90), (235, 55, 60), (255, 255, 255), (80, 150, 255), (240, 110, 180)
+Y, G, R, W, BL = (255, 213, 40), (60, 220, 90), (235, 55, 60), (255, 255, 255), (80, 150, 255)
 DK = (18, 18, 18)
 
-# section A: (pop, word) — word-by-word speech captions (yellow)
 AW = [(0.0,"HOW"),(0.8,"ARE"),(2.4,"I'M"),(3.0,"25"),(4.0,"YEARS"),(4.4,"OLD"),(5.9,"YES"),
       (7.2,"ARE"),(7.8,"YOU"),(10.6,"10"),(11.0,"YEARS"),(11.7,"RIGHT"),(12.9,"KNOW"),
       (13.5,"MAYBE"),(14.2,"EVERYBODY"),(14.9,"SAY"),(15.6,"MY"),(16.1,"VOICE"),(16.5,"IS"),
@@ -49,33 +45,35 @@ AW = [(0.0,"HOW"),(0.8,"ARE"),(2.4,"I'M"),(3.0,"25"),(4.0,"YEARS"),(4.4,"OLD"),(
       (32.4,"STRONG"),(32.9,"BE"),(33.4,"AT"),(33.9,"DAY"),(34.3,"PEOPLE"),(34.8,"YOU"),
       (35.4,"TIME"),(35.8,"MATTER"),(36.2,"THE"),(36.6,"WORLD"),(37.1,"PERFECT"),(37.6,"THE"),
       (38.0,"PEOPLE"),(38.4,"HATE"),(39.2,"WHAT"),(40.7,"YOU"),(41.1,"NICE"),(42.5,"I"),
-      (43.1,"YOU"),(44.3,"DON'T"),(45.9,"YOU")]
+      (43.1,"YOU"),(44.3,"DON'T"),(45.9,"YOU"),(46.2,"GOOD"),(46.5,"VOICE")]
 AW_END = 46.85
 
-# section B: (t0, t1, parts[(text,color)], y, size)
+# section B: (t0, t1, parts, y_canvas) — sized/positioned to fully cover the original's baked captions
 BW = [
-    (47.35, 48.28, [("LIONEL ", W), ("MESSI", G)], 470, 46),
-    (48.32, 51.28, [("RETIRES ", R), ("FROM", G)], 470, 46),
-    (49.52, 51.28, [("INTERNATIONAL FOOTBALL", G)], 516, 46),
-    (51.35, 52.95, [("GETS ANNOYED ", G), ("AF", R)], 478, 46),
-    (53.05, 56.45, [("WHY IS HE ", W), ("RETIRING?", R)], 478, 46),
-    (56.50, 58.65, [("38 IS COOL ", G), ("BRO", R)], 478, 46),
-    (58.70, 60.75, [("FEELS ", G), ("BAD", R)], 478, 46),
-    (60.80, 62.95, [("NOBODY ON", Y)], 478, 46),
-    (63.00, 64.15, [("MY", R)], 556, 42),
-    (64.20, 66.45, [("NOT TO HATE ANYBODY", G)], 678, 46),
-    (66.50, 68.95, [("I DON'T EVEN HATE ", G), ("MESSI!", BL)], 592, 46),
-    (69.00, 71.45, [("MESSI SCORE 2", G)], 620, 46),
-    (71.50, 73.95, [("BUT HE ", G), ("PLAYED", R)], 620, 46),
-    (74.00, 75.95, [("HE SCORED 2", G)], 504, 46),
-    (76.00, 77.25, [("THAT ", R), ("WAS", G)], 470, 46),
-    (77.30, 78.25, [("THAT'S ", R), ("GONNA GET", W)], 612, 46),
-    (78.30, 79.05, [("*LAUGHS*", Y)], 456, 42),
-    (79.10, 79.75, [("AWW", Y)], 456, 42),
-    (79.80, 81.45, [("LOOK AT ", R), ("MESSI BRO", W)], 486, 46),
-    (81.50, 84.55, [("MESSI IS ", W), ("CRYING", R)], 486, 46),
-    (85.90, 87.25, [("GETS ", R), ("EMOTIONAL*", W)], 456, 46),
-    (87.30, 89.35, [("'HE NEVER HATED ", G), ("MESSI'", Y)], 592, 46),
+    (47.35, 48.28, [("LIONEL ", W), ("MESSI", G)], 520),
+    (48.32, 51.28, [("RETIRES ", R), ("FROM", G)], 520),
+    (49.52, 51.28, [("INTERNATIONAL FOOTBALL", G)], 595),
+    (51.35, 52.95, [("GETS ANNOYED ", G), ("AF", R)], 520),
+    (53.05, 56.45, [("WHY IS HE ", W), ("RETIRING?", R)], 520),
+    (56.50, 58.65, [("38 IS COOL ", G), ("BRO", R)], 520),
+    (58.70, 60.75, [("FEELS ", G), ("BAD", R)], 520),
+    (60.80, 62.95, [("NOBODY ON", Y)], 520),
+    (63.00, 64.15, [("MY", R)], 655),
+    (64.20, 65.15, [("NOT TO HATE ANYBODY", G)], 812),
+    (65.15, 66.45, [("\"HATE\"", R)], 592),
+    (66.50, 68.95, [("I DON'T EVEN HATE", G)], 505),
+    (66.55, 68.95, [("MESSI!", BL)], 555),
+    (69.00, 71.45, [("MESSI SCORE 2", G)], 738),
+    (71.50, 73.95, [("BUT HE ", G), ("PLAYED", R)], 738),
+    (74.00, 75.95, [("HE SCORED 2", G)], 578),
+    (76.00, 77.25, [("THAT ", R), ("WAS", G)], 533),
+    (77.30, 78.25, [("THAT'S ", R), ("GONNA GET", W)], 510),
+    (78.30, 79.05, [("*LAUGHS*", Y)], 530),
+    (79.10, 79.75, [("AWW", Y)], 530),
+    (79.80, 81.45, [("LOOK AT ", R), ("MESSI BRO", W)], 525),
+    (81.50, 84.55, [("MESSI IS ", W), ("CRYING", R)], 525),
+    (85.90, 87.25, [("GETS ", R), ("EMOTIONAL*", W)], 530),
+    (87.30, 89.35, [("'HE NEVER HATED ", G), ("MESSI'", Y)], 652),
 ]
 
 def pop_scale(age):
@@ -86,8 +84,7 @@ def pop_scale(age):
         e = (u - 0.55) / 0.45; sc = 1.12 - 0.12 * e * (2.0 - e)
     return sc, min(1.0, 0.5 + 4.0 * u), (1.0 - u) * 4
 
-def draw_parts(img, parts, y_top, size, t, t0, outline=DK, stroke=5):
-    """Multi-color caption parts on one line, centered, with pop animation."""
+def draw_parts(img, parts, y_top, size, t, t0, outline=DK, stroke=6):
     age = t - t0
     if age < -0.02:
         return
@@ -103,7 +100,7 @@ def draw_parts(img, parts, y_top, size, t, t0, outline=DK, stroke=5):
     x = (TW - total) // 2
     y = y_top - rise
     for (txt, col), wd in zip(parts, widths):
-        d.text((x + 3, y + 3), txt, font=f, fill=(0, 0, 0, int(170 * al)),
+        d.text((x + 4, y + 4), txt, font=f, fill=(0, 0, 0, int(170 * al)),
                stroke_width=stroke, stroke_fill=(0, 0, 0, int(170 * al)))
         d.text((x, y), txt, font=f, fill=col + (int(255 * al),),
                stroke_width=stroke, stroke_fill=outline + (int(255 * al),))
@@ -118,8 +115,7 @@ def draw_title(img):
     l2a, l2b = "from ", "Speed\""
     w1 = d.textbbox((0, 0), l1, font=f)[2]
     w2 = d.textbbox((0, 0), l2a + l2b, font=f)[2]
-    x0 = (TW - w1) // 2
-    d.text((x0, 128), l1, font=f, fill=(18, 18, 18))
+    d.text(((TW - w1) // 2, 128), l1, font=f, fill=(18, 18, 18))
     x1 = (TW - w2) // 2
     d.text((x1, 172), l2a, font=f, fill=(18, 18, 18))
     w2a = d.textbbox((0, 0), l2a, font=f)[2]
@@ -127,12 +123,11 @@ def draw_title(img):
     img.alpha_composite(layer)
 
 def brand_pill(img):
-    """Cover the source watermark (left mid) with our own small brand pill."""
     f = ImageFont.truetype(LG, 22)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.rounded_rectangle([16, 578, 236, 622], radius=10, fill=(15, 15, 15, 235))
-    d.text((32, 586), "NOCONTEXT", font=f, fill=(255, 255, 255, 255))
+    d.rounded_rectangle([0, 795, 240, 845], radius=10, fill=(15, 15, 15, 235))
+    d.text((16, 803), "NOCONTEXT", font=f, fill=(255, 255, 255, 255))
     img.alpha_composite(layer)
 
 def brandbar(img):
@@ -144,25 +139,19 @@ def brandbar(img):
     d.text(((TW - bb[2]) // 2, 924), txt, font=f, fill=(255, 255, 255))
     d.rectangle([0, 956, TW, 960], fill=(255, 255, 255))
 
-# ---------- render ----------
 tmp = os.path.join(ROOT, "tmp28"); os.makedirs(tmp, exist_ok=True)
 for f in glob.glob(tmp + "/*.png"):
     os.remove(f)
-punchA = ["576:460:0:270", "540:432:18:284"]        # strip zoom-punch (section A)
-punchB = ["576:768:0:66", "540:720:18:90"]          # full-bleed zoom-punch (section B)
+punchA = ["576:425:0:270", "540:399:18:283"]   # watermark-safe strip crops
+punchB = ["576:768:0:66", "540:720:18:90"]
 idx = 0
 for si, (t0, t1, src, araw, mode, araw2) in enumerate(SEGS):
     n0, n1 = int(round(t0 * FPS)), int(round(t1 * FPS))
-    # extract with the section's base crop (a seg never crosses SPLIT after beat_sync; force safe crop per seg start)
-    crop = (punchA[si % 2] if t0 < SPLIT else punchB[si % 2]) if t0 >= SPLIT or t0 < SPLIT else ""
     if t0 < SPLIT:
         base = punchA[si % 2]
+        vf = f"crop={base},scale=720:534,format=rgb24"
     else:
         base = punchB[si % 2]
-    # scale crop dims to 720x960 (A: 720x575 on white; B: 720x960 full)
-    if t0 < SPLIT:
-        vf = f"crop={base},scale=720:575,format=rgb24"
-    else:
         vf = f"crop={base},scale=720:960,format=rgb24"
     cmd = [FF, "-y", "-v", "error", "-ss", f"{araw2:.4f}", "-i", REF,
            "-frames:v", str(n1 - n0), "-vf", vf, "-start_number", str(n0),
@@ -181,13 +170,16 @@ for si, (t0, t1, src, araw, mode, araw2) in enumerate(SEGS):
             for i, (pop, wd) in enumerate(AW):
                 nxt = AW[i + 1][0] if i + 1 < len(AW) else AW_END
                 if pop - 0.02 <= t <= nxt - 0.02:
-                    draw_parts(canvas, [(wd, Y)], 812, 58, t, pop, stroke=5)
+                    draw_parts(canvas, [(wd, Y)], 800, 58, t, pop, stroke=5)
         else:
             canvas = Image.open(p).convert("RGBA")
-            for (t0b, t1b, parts, yy, sz) in BW:
+            if t <= 63.0:  # our NOCONTEXT tag covers the original's same-named tag
+                draw_parts(canvas, [("NOCONTEXT", W)], 462, 34, t, 47.35, stroke=4)
+            for (t0b, t1b, parts, yy) in BW:
                 if t0b - 0.02 <= t <= t1b:
-                    draw_parts(canvas, parts, yy, sz, t, t0b, stroke=5)
-            brand_pill(canvas)
+                    draw_parts(canvas, parts, yy, 52, t, t0b, stroke=6)
+            if not (64.2 <= t <= 65.15):  # caption itself covers the watermark zone here
+                brand_pill(canvas)
         brandbar(canvas)
         canvas.convert("RGB").save(p)
         idx += 1
