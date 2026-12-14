@@ -122,16 +122,19 @@ def wave_color(x, t):
     r, g, b = colorsys.hsv_to_rgb(hue / 360.0, 0.92, 1.0)
     return (int(r * 255), int(g * 255), int(b * 255))
 
-def draw_line(d, words, colors, y_top, n_shown, size, wave, t, pop_scale_idx=None, pop_word=None):
+def draw_line(d, words, colors, y_top, n_shown, size, wave, t, pops):
     size = fit_size(words[:max(n_shown, 1)], size) if n_shown else size
     f = ImageFont.truetype(FONT, size)
     ws = [f.getlength(wd + " ") for wd in words]
     x = 360 - f.getlength(" ".join(words[:n_shown])) / 2
     for i in range(n_shown):
-        sc = 1.0; alpha = 1.0
-        if pop_word == i:
-            sc = [1.55, 1.22, 1.0][pop_scale_idx]
-            alpha = [0.55, 0.85, 1.0][pop_scale_idx]
+        # soft fade-up: 0.28 s ease-out, tiny scale, gentle rise (not a punch)
+        age = t - pops[i]
+        u = min(1.0, max(0.0, age / 0.28))
+        e = 1.0 - (1.0 - u) * (1.0 - u)
+        sc = 1.12 - 0.12 * e
+        alpha = 0.25 + 0.75 * e
+        rise = (1.0 - e) * 9.0
         col = wave_color(x, t) if colors[i] == WAVE else colors[i]
         if isinstance(col, str):
             col = tuple(int(col[j:j+2], 16) for j in (1, 3, 5))
@@ -140,8 +143,8 @@ def draw_line(d, words, colors, y_top, n_shown, size, wave, t, pop_scale_idx=Non
         fs = int(size * sc)
         ff = ImageFont.truetype(FONT, fs)
         dy = (fs - size) // 2
-        tx, ty = x - dy * 0.4, y_top - dy
-        d.text((tx + 3, ty + 3), words[i], font=ff, fill=(15, 8, 8, 170))
+        tx, ty = x - dy * 0.4, y_top - dy - rise
+        d.text((tx + 3, ty + 3), words[i], font=ff, fill=(15, 8, 8, int(170 * alpha)))
         d.text((tx, ty), words[i], font=ff, fill=col, stroke_width=3, stroke_fill=(12, 10, 10, 255))
         x += ws[i]
 
@@ -270,15 +273,11 @@ for k in range(N):
     for words, colors, y_top, pops, t_end, size, wave in LINES:
         if t < pops[0] or t >= t_end:
             continue
-        n = 0; pop_idx = None; pop_word = None
+        n = 0
         for j, pt in enumerate(pops):
             if t >= pt:
                 n = j + 1
-                age = t - pt
-                if age < 3 / FPS:
-                    pop_word = j
-                    pop_idx = min(int(age * FPS), 2)
-        draw_line(d, words, colors, y_top, n, size, wave, t, pop_idx, pop_word)
+        draw_line(d, words, colors, y_top, n, size, wave, t, pops)
     if 9.75 <= t < 10.5:
         shocked_face(d, 322, 412, 26)
     if t >= 42.2:
