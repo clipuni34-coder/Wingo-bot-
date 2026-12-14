@@ -29,10 +29,32 @@ SRCS = {
     "C": f"{RAW}/7392285281602309408.mp4",
 }
 CROPS = {
-    "A": "420:560:80:215",
-    "B": "309:412:70:331",
-    "C": "420:560:80:215",
+    "A": "576:768:0:0",      # full width: clean of subs/sticker at all used moments
+    "B": "288:384:144:328",  # clean band y328-712 (title ends 327, pill starts 715)
+    "C": "576:768:0:20",
 }
+B_W, B_H, B_Y, B_XMAX = 288, 384, 328, 288
+
+import numpy as np
+
+def pick_b_x(ref_t, raw_t):
+    """Pick B's crop x so the framing best matches the original's shot."""
+    try:
+        subprocess.run([FF, "-y", "-v", "error", "-ss", str(ref_t), "-i", f"{BASE}/REFERENCE.mp4",
+                        "-frames:v", "1", "-q:v", "3", "/tmp/px_ref.jpg"], check=True)
+        subprocess.run([FF, "-y", "-v", "error", "-ss", str(raw_t), "-i", SRCS["B"],
+                        "-frames:v", "1", "-q:v", "3", "/tmp/px_raw.jpg"], check=True)
+        ref = np.asarray(Image.open("/tmp/px_ref.jpg").convert("L").resize((72, 96)), dtype=np.float32)
+        raw = Image.open("/tmp/px_raw.jpg").convert("L")
+        best, bx = 1e18, 144
+        for x in range(0, B_XMAX + 1, 6):
+            win = np.asarray(raw.crop((x, B_Y, x + B_W, B_Y + B_H)).resize((72, 96)), dtype=np.float32)
+            e = float((((ref - ref.mean()) - (win - win.mean())) ** 2).mean())
+            if e < best:
+                best, bx = e, x
+        return bx
+    except Exception:
+        return 144
 
 WASHES = [
     (1.9, 3.55, (235, 40, 30, 155)),
@@ -141,12 +163,19 @@ def shocked_face(d, x, y, r):
 
 print("== rendering video segs ==")
 seg_files = []
+prev_bx = 144
 for i, (t0, t1, vclip, vraw, aclip, araw) in enumerate(SEGS):
     clip, tin = vclip, vraw
     dur = round(t1 - t0, 3)
+    if clip == "B":
+        bx = pick_b_x((t0 + t1) / 2, tin + dur / 2) if aclip != "REF" else prev_bx
+        prev_bx = bx
+        crop = f"{B_W}:{B_H}:{bx}:{B_Y}"
+    else:
+        crop = CROPS[clip]
     out = f"{WORK}/seg_{i:02d}.mp4"
     r = subprocess.run([FF, "-y", "-v", "error", "-ss", str(tin), "-t", str(dur), "-i", SRCS[clip],
-                        "-vf", f"crop={CROPS[clip]},scale=720:960,fps=30",
+                        "-vf", f"crop={crop},scale=720:960,fps=30",
                         "-c:v", "libx264", "-crf", "20", "-preset", "fast",
                         "-an", "-t", str(dur), out],
                        capture_output=True, text=True)
@@ -191,7 +220,7 @@ ref = AUDW["REF"]
 bed = np.zeros((N, 2), dtype=np.float32)
 n = min(N, len(ref))
 bed[:n] = ref[:n]
-gain = np.full(N, 0.18, dtype=np.float32)
+gain = np.full(N, 0.30, dtype=np.float32)
 for (t0, t1, vclip, vraw, aclip, araw) in SEGS:
     if aclip == "REF":
         gain[int(round(t0 * ASR)):int(round(t1 * ASR))] = 1.0
