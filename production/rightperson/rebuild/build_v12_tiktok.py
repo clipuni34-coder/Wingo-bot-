@@ -128,13 +128,17 @@ def draw_line(d, words, colors, y_top, n_shown, size, wave, t, pops):
     ws = [f.getlength(wd + " ") for wd in words]
     x = 360 - f.getlength(" ".join(words[:n_shown])) / 2
     for i in range(n_shown):
-        # soft fade-up: 0.28 s ease-out, tiny scale, gentle rise (not a punch)
+        # pop animation: snap in small, overshoot, settle — quick and punchy
         age = t - pops[i]
-        u = min(1.0, max(0.0, age / 0.28))
-        e = 1.0 - (1.0 - u) * (1.0 - u)
-        sc = 1.12 - 0.12 * e
-        alpha = 0.25 + 0.75 * e
-        rise = (1.0 - e) * 9.0
+        u = min(1.0, max(0.0, age / 0.22))
+        if u < 0.55:
+            e = u / 0.55
+            sc = 0.45 + 0.67 * e * (2.0 - e)      # grow to 1.12
+        else:
+            e = (u - 0.55) / 0.45
+            sc = 1.12 - 0.12 * e * (2.0 - e)      # settle to 1.0
+        alpha = min(1.0, 0.5 + 4.0 * u)           # near-instant brighten
+        rise = (1.0 - u) * 4.0
         col = wave_color(x, t) if colors[i] == WAVE else colors[i]
         if isinstance(col, str):
             col = tuple(int(col[j:j+2], 16) for j in (1, 3, 5))
