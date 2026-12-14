@@ -48,32 +48,32 @@ AW = [(0.0,"HOW"),(0.8,"ARE"),(2.4,"I'M"),(3.0,"25"),(4.0,"YEARS"),(4.4,"OLD"),(
       (43.1,"YOU"),(44.3,"DON'T"),(45.9,"YOU"),(46.2,"GOOD"),(46.5,"VOICE")]
 AW_END = 46.85
 
-# section B: (t0, t1, parts, y_canvas) — sized/positioned to fully cover the original's baked captions
+# section B: (t0, t1, parts, y_SRC) — source-frame y; converted per punch crop at draw time
 BW = [
-    (47.35, 48.28, [("LIONEL ", W), ("MESSI", G)], 520),
-    (48.32, 51.28, [("RETIRES ", R), ("FROM", G)], 520),
-    (49.52, 51.28, [("INTERNATIONAL FOOTBALL", G)], 595),
-    (51.35, 52.95, [("GETS ANNOYED ", G), ("AF", R)], 520),
-    (53.05, 56.45, [("WHY IS HE ", W), ("RETIRING?", R)], 520),
-    (56.50, 58.65, [("38 IS COOL ", G), ("BRO", R)], 520),
-    (58.70, 60.75, [("FEELS ", G), ("BAD", R)], 520),
-    (60.80, 62.95, [("NOBODY ON", Y)], 520),
-    (63.00, 64.15, [("MY", R)], 655),
-    (64.20, 65.15, [("NOT TO HATE ANYBODY", G)], 812),
-    (65.15, 66.45, [("\"HATE\"", R)], 592),
-    (66.50, 68.95, [("I DON'T EVEN HATE", G)], 505),
-    (66.55, 68.95, [("MESSI!", BL)], 555),
-    (69.00, 71.45, [("MESSI SCORE 2", G)], 738),
-    (71.50, 73.95, [("BUT HE ", G), ("PLAYED", R)], 738),
-    (74.00, 75.95, [("HE SCORED 2", G)], 578),
-    (76.00, 77.25, [("THAT ", R), ("WAS", G)], 533),
-    (77.30, 78.25, [("THAT'S ", R), ("GONNA GET", W)], 510),
-    (78.30, 79.05, [("*LAUGHS*", Y)], 530),
-    (79.10, 79.75, [("AWW", Y)], 530),
-    (79.80, 81.45, [("LOOK AT ", R), ("MESSI BRO", W)], 525),
-    (81.50, 84.55, [("MESSI IS ", W), ("CRYING", R)], 525),
-    (85.90, 87.25, [("GETS ", R), ("EMOTIONAL*", W)], 530),
-    (87.30, 89.35, [("'HE NEVER HATED ", G), ("MESSI'", Y)], 652),
+    (47.35, 48.28, [("LIONEL ", W), ("MESSI", G)], 500),
+    (48.32, 51.28, [("RETIRES ", R), ("FROM", G)], 500),
+    (49.52, 51.28, [("INTERNATIONAL FOOTBALL", G)], 552),
+    (51.35, 52.95, [("GETS ANNOYED ", G), ("AF", R)], 500),
+    (53.05, 56.45, [("WHY IS HE ", W), ("RETIRING?", R)], 500),
+    (56.50, 58.65, [("38 IS COOL ", G), ("BRO", R)], 500),
+    (58.70, 60.75, [("FEELS ", G), ("BAD", R)], 500),
+    (60.80, 62.95, [("NOBODY ON", Y)], 500),
+    (63.00, 64.15, [("MY", R)], 602),
+    (64.20, 65.15, [("NOT TO HATE ANYBODY", G)], 710),
+    (65.15, 66.45, [("\"HATE\"", R)], 558),
+    (66.50, 68.95, [("I DON'T EVEN HATE", G)], 478),
+    (66.55, 68.95, [("MESSI!", BL)], 518),
+    (69.00, 71.45, [("MESSI SCORE 2", G)], 658),
+    (71.50, 73.95, [("BUT HE ", G), ("PLAYED", R)], 658),
+    (74.00, 75.95, [("HE SCORED 2", G)], 532),
+    (76.00, 77.25, [("THAT ", R), ("WAS", G)], 500),
+    (77.30, 78.25, [("THAT'S ", R), ("GONNA GET", W)], 528),
+    (78.30, 79.05, [("*LAUGHS*", Y)], 498),
+    (79.10, 79.75, [("AWW", Y)], 498),
+    (79.80, 81.45, [("LOOK AT ", R), ("MESSI BRO", W)], 500),
+    (81.50, 84.55, [("MESSI IS ", W), ("CRYING", R)], 500),
+    (85.90, 87.25, [("GETS ", R), ("EMOTIONAL*", W)], 498),
+    (87.30, 89.35, [("'HE NEVER HATED ", G), ("MESSI'", Y)], 608),
 ]
 
 def pop_scale(age):
@@ -126,8 +126,8 @@ def brand_pill(img):
     f = ImageFont.truetype(LG, 22)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.rounded_rectangle([0, 795, 240, 845], radius=10, fill=(15, 15, 15, 235))
-    d.text((16, 803), "NOCONTEXT", font=f, fill=(255, 255, 255, 255))
+    d.rounded_rectangle([0, 795, 250, 862], radius=10, fill=(15, 15, 15, 235))
+    d.text((16, 812), "NOCONTEXT", font=f, fill=(255, 255, 255, 255))
     img.alpha_composite(layer)
 
 def brandbar(img):
@@ -173,11 +173,12 @@ for si, (t0, t1, src, araw, mode, araw2) in enumerate(SEGS):
                     draw_parts(canvas, [(wd, Y)], 800, 58, t, pop, stroke=5)
         else:
             canvas = Image.open(p).convert("RGBA")
+            cy, ck = (66, 1.25) if si % 2 == 0 else (90, 960 / 720.0)
             if t <= 63.0:  # our NOCONTEXT tag covers the original's same-named tag
-                draw_parts(canvas, [("NOCONTEXT", W)], 462, 34, t, 47.35, stroke=4)
-            for (t0b, t1b, parts, yy) in BW:
+                draw_parts(canvas, [("NOCONTEXT", W)], (442 - cy) * ck, 34, t, 47.35, stroke=4)
+            for (t0b, t1b, parts, ys) in BW:
                 if t0b - 0.02 <= t <= t1b:
-                    draw_parts(canvas, parts, yy, 52, t, t0b, stroke=6)
+                    draw_parts(canvas, parts, (ys - cy) * ck, 60, t, t0b, stroke=6)
             if not (64.2 <= t <= 65.15):  # caption itself covers the watermark zone here
                 brand_pill(canvas)
         brandbar(canvas)
